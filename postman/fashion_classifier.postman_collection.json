@@ -1,0 +1,181 @@
+{
+  "info": {
+    "name": "Fashion Classifier API",
+    "description": "Functional tests for the fashion classifier. Start the API with `make serve` first.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Service is ok', function () { pm.expect(pm.response.json().status).to.eql('ok'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List classes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/classes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returns 10 classes', function () { pm.expect(pm.response.json().classes).to.have.lengthOf(10); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Model info",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/model/info"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Reports parameter count', function () { pm.expect(pm.response.json().parameters).to.be.above(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Evaluation metrics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/metrics"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 after training, 404 before', function () { pm.expect([200, 404]).to.include(pm.response.code); });",
+              "if (pm.response.code === 200) { pm.test('Reports test accuracy', function () { pm.expect(pm.response.json().test.accuracy).to.be.above(0.5); }); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Predict single image",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "file", "type": "file", "src": "", "description": "Choose any clothing photo (PNG or JPEG)" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/predict?top_k=3",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "predict"],
+          "query": [{ "key": "top_k", "value": "3" }]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 (model loaded)', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returns a label and confidence', function () { const j = pm.response.json(); pm.expect(j.label).to.be.a('string'); pm.expect(j.confidence).to.be.within(0, 1); });",
+              "pm.test('Returns top 3 predictions in descending order', function () { const k = pm.response.json().top_k; pm.expect(k).to.have.lengthOf(3); pm.expect(k[0].confidence).to.be.at.least(k[1].confidence); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Predict batch",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "files", "type": "file", "src": "", "description": "Choose up to 16 images" },
+            { "key": "files", "type": "file", "src": "", "description": "Second image" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/predict/batch?top_k=2",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "predict", "batch"],
+          "query": [{ "key": "top_k", "value": "2" }]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('One prediction per file', function () { const j = pm.response.json(); pm.expect(j.predictions).to.have.lengthOf(j.count); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative test: non-image upload is rejected",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "file", "type": "file", "src": "", "description": "Choose a .txt file" }
+          ]
+        },
+        "url": "{{base_url}}/api/v1/predict"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rejects non-image with 415', function () { pm.response.to.have.status(415); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

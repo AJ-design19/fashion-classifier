@@ -1,0 +1,30 @@
+project:
+  name: fashion-classifier
+  seed: 42
+
+data:
+  raw_dir: data/raw
+  val_split: 0.1          # fraction of the training set held out for validation
+  batch_size: 128
+  num_workers: 2
+
+model:
+  name: fashion_cnn
+  num_classes: 10
+  dropout: 0.3
+
+training:
+  epochs: 15
+  lr: 0.001
+  weight_decay: 0.0001
+  label_smoothing: 0.05
+  early_stopping_patience: 4
+  mixed_precision: true   # only takes effect on CUDA
+  device: auto           # auto | cpu | cuda
+  checkpoint_dir: artifacts/models
+
+evaluation:
+  report_dir: artifacts/reports
+
+api:
+  model_path: artifacts/models/best_model.pt
