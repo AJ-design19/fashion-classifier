@@ -55,7 +55,7 @@ class FashionPredictor:
                 "index": int(idx),
                 "confidence": round(float(val), 4),
             }
-            for val, idx in zip(values, indices)
+            for val, idx in zip(values, indices, strict=False)
         ]
         return {"label": top[0]["label"], "confidence": top[0]["confidence"], "top_k": top}
 

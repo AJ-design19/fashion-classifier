@@ -12,11 +12,14 @@ requires-python = ">=3.10"
 where = ["src"]
 
 [tool.ruff]
-line-length = 100
+line-length = 120
 target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B"]
+ignore = [
+    "B008",  # FastAPI's File(...) and Query(...) defaults are the intended pattern
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

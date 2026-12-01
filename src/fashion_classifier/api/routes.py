@@ -95,5 +95,5 @@ async def predict_batch(
         results = predictor.predict_many(images, top_k=top_k)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    predictions = [PredictionResponse(filename=f.filename, **r) for f, r in zip(files, results)]
+    predictions = [PredictionResponse(filename=f.filename, **r) for f, r in zip(files, results, strict=False)]
     return BatchPredictionResponse(count=len(predictions), predictions=predictions)

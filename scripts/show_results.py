@@ -44,7 +44,7 @@ def main() -> None:
         return
 
     fig, axes = plt.subplots(len(paths), 1, figsize=(10, 6 * len(paths)), squeeze=False)
-    for ax, path in zip(axes[:, 0], paths):
+    for ax, path in zip(axes[:, 0], paths, strict=False):
         ax.imshow(plt.imread(path))
         ax.set_title(path.name)
         ax.axis("off")
